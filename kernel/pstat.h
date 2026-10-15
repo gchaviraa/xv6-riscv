@@ -16,6 +16,7 @@ struct pstat {
   uint64 size;           // Size of process memory (bytes)
   int ppid;              // Parent process ID
   int priority;
+  uint readytime;        // ticks when process last became RUNNABLE
   char name[16];         // Process command name
 };
 
