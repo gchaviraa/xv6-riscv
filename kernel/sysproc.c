@@ -120,3 +120,12 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// Fill the user's array of struct pstat with info on each process.
+uint64
+sys_getprocs(void)
+{
+  uint64 addr;   // user-space address of the pstat array
+  argaddr(0, &addr);
+  return procinfo(addr);
+}

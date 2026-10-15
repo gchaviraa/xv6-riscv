@@ -769,3 +769,36 @@ procdump(void)
     printk("\n");
   }
 }
+
+// Copy info about each in-use process to the user array at addr.
+// Returns the number of processes copied, or -1 on error.
+int
+procinfo(uint64 addr)
+{
+  struct proc *p;
+  struct pstat ps;
+  int n = 0;
+
+  acquire(&wait_lock);              // protects p->parent
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+    if(p->state == UNUSED || p->state == USED){
+      release(&p->lock);
+      continue;
+    }
+    ps.pid = p->pid;
+    ps.state = p->state;
+    ps.size = p->sz;
+    safestrcpy(ps.name, p->name, sizeof(ps.name));
+    release(&p->lock);
+    ps.ppid = p->parent ? p->parent->pid : 0;
+
+    if(either_copyout(1, addr + n*sizeof(ps), &ps, sizeof(ps)) < 0){
+      release(&wait_lock);
+      return -1;
+    }
+    n++;
+  }
+  release(&wait_lock);
+  return n;
+}
