@@ -129,3 +129,28 @@ sys_getprocs(void)
   argaddr(0, &addr);
   return procinfo(addr);
 }
+
+// Return the calling process's priority.
+uint64
+sys_getpriority(void)
+{
+  return myproc()->priority;
+}
+
+// Set the calling process's priority (0..MAXPRIORITY).
+// Returns 0 on success, -1 if the priority is out of range.
+uint64
+sys_setpriority(void)
+{
+  int prio;
+  struct proc *p = myproc();
+
+  argint(0, &prio);
+  if(prio < 0 || prio > MAXPRIORITY)
+    return -1;
+  acquire(&p->lock);
+  p->priority = prio;
+  release(&p->lock);
+  yield();   // give the scheduler a chance to pick a higher-priority process
+  return 0;
+}

@@ -156,7 +156,8 @@ UPROGS=\
 	$U/_time1\
 	$U/_time\
 	$U/_ps\
-#	$U/_pexec\
+	$U/_pexec\
+	$U/_priotest\
 #	$U/_schedtest\
 
 fs.img: mkfs/mkfs README $(UPROGS)

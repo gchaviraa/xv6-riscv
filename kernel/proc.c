@@ -126,6 +126,7 @@ found:
   p->pid = allocpid();
   p->cputime = 0;
   p->state = USED;
+  p->priority = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -290,6 +291,7 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+  np->priority = p->priority;
 
   pid = np->pid;
 
@@ -789,6 +791,7 @@ procinfo(uint64 addr)
     ps.pid = p->pid;
     ps.state = p->state;
     ps.size = p->sz;
+    ps.priority = p->priority;
     safestrcpy(ps.name, p->name, sizeof(ps.name));
     release(&p->lock);
     ps.ppid = p->parent ? p->parent->pid : 0;
