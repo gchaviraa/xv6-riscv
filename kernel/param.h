@@ -19,5 +19,6 @@
 #define SCHED_PRIORITY  1     // priority-based
 #define SCHEDULER       SCHED_PRIORITY
 
-#define AGING           0     // 0 = off (Task 4), 1 = on (Task 5)
-#define AGEFACTOR       1     // +1 effective priority per AGEFACTOR ticks waited
+#define AGING           1     // 0 = off (Task 4), 1 = on (Task 5)
+#define AGEFACTOR       1
+     // +1 effective priority per AGEFACTOR ticks waited
