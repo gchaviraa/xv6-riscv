@@ -498,6 +498,23 @@ kwait2(uint64 addr, uint64 raddr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+#if SCHEDULER == SCHED_PRIORITY
+// Effective priority = base priority, plus an aging bonus if AGING is on.
+// Capped at MAXEFFPRIORITY. Caller must hold p->lock.
+static int
+effpriority(struct proc *p)
+{
+#if AGING
+  int ep = p->priority + (ticks - p->readytime) / AGEFACTOR;
+  if (ep > MAXEFFPRIORITY)
+    ep = MAXEFFPRIORITY;
+  return ep;
+#else
+  return p->priority;
+#endif
+}
+#endif
+
 void
 scheduler(void)
 {
@@ -506,43 +523,68 @@ scheduler(void)
 
   c->proc = 0;
   for (;;) {
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
+    // Enable then disable interrupts (avoid deadlock / race with wfi).
     intr_on();
     intr_off();
 
     int found = 0;
+
+#if SCHEDULER == SCHED_RR
+    // Original round-robin: run each RUNNABLE process in table order.
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
         p->state = RUNNING;
         c->proc = p;
-	//printk("scheduler: running pid %d (%s)\n", p->pid, p->name);
         swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
         mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
         c->proc = 0;
         found = 1;
       }
       release(&p->lock);
     }
+#else
+    // Priority scheduling.
+    // Pass 1: find the RUNNABLE process with the highest effective priority.
+    // Ties go to the one that has waited longest (smallest readytime).
+    struct proc *best = 0;
+    int bestprio = -1;
+    uint bestready = 0;
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state == RUNNABLE) {
+        int ep = effpriority(p);
+        if (ep > bestprio || (ep == bestprio && p->readytime < bestready)) {
+          best = p;
+          bestprio = ep;
+          bestready = p->readytime;
+        }
+      }
+      release(&p->lock);
+    }
+
+    // Pass 2: run the chosen process. Re-check its state because
+    // its lock was released after pass 1.
+    if (best) {
+      acquire(&best->lock);
+      if (best->state == RUNNABLE) {
+        best->state = RUNNING;
+        c->proc = best;
+        swtch(&c->context, &best->context);
+        mycpu()->intena = 0;
+        c->proc = 0;
+        found = 1;
+      }
+      release(&best->lock);
+    }
+#endif
+
     if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
+      // Nothing to run; wait for an interrupt.
       asm volatile("wfi");
     }
   }
 }
-
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this

@@ -14,3 +14,10 @@
 #define USERSTACK   1                 // user stack pages
 #define MAXPRIORITY 49
 #define MAXEFFPRIORITY 99
+// Scheduler selection (compile-time)
+#define SCHED_RR        0     // original round-robin
+#define SCHED_PRIORITY  1     // priority-based
+#define SCHEDULER       SCHED_PRIORITY
+
+#define AGING           0     // 0 = off (Task 4), 1 = on (Task 5)
+#define AGEFACTOR       1     // +1 effective priority per AGEFACTOR ticks waited
