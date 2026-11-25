@@ -28,6 +28,7 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+int rename(const char *, const char *); //Added for PA5
 int getprocs(struct pstat*);
 int getpriority(void);
 int setpriority(int);

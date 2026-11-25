@@ -47,3 +47,4 @@ entry("sync");
 entry("getprocs");
 entry("getpriority");
 entry("setpriority");
+entry("rename");
