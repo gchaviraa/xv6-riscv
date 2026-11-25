@@ -27,6 +27,7 @@ main()
     binit();            // buffer cache
     iinit();            // inode table
     fileinit();         // file table
+    renameinit();       // global rename lock  PA5 T2
     virtio_disk_init(); // emulated hard disk
     userinit();         // first user process
 

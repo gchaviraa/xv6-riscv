@@ -17,7 +17,7 @@
 // Scheduler selection (compile-time)
 #define SCHED_RR        0     // original round-robin
 #define SCHED_PRIORITY  1     // priority-based
-#define SCHEDULER       SCHED_PRIORITY
+#define SCHEDULER       SCHED_RR
 
 #define AGING           1     // 0 = off (Task 4), 1 = on (Task 5)
 #define AGEFACTOR       1

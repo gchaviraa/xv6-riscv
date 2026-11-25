@@ -56,6 +56,9 @@ int             writei(struct inode*, int, uint64, uint, uint);
 void            itrunc(struct inode*);
 void            ireclaim(int);
 
+// sysfile.c  PA5 T2
+void		renameinit(void);
+
 // kalloc.c
 void*           kalloc(void);
 void            kfree(void *);
